@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>接棉花</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #basket { width: 60px; height: 30px; background: brown; position: absolute; bottom: 10px; left: 270px; border-radius: 0 0 10px 10px; text-align: center; font-size: 20px;} 
+        .falling-item { width: 30px; height: 30px; position: absolute; top: -30px; font-size: 24px; }
+    </style>
+</head>
+<body>
+    <div class="inventory-bar"><div id="slot-cotton" class="material-slot"><span>☁️</span></div><div id="slot-thread" class="material-slot"><span>🧵</span></div><div id="slot-faucet" class="material-slot"><span>🚰</span></div></div>
+    
+    <h3>☁️ 任務：移動滑鼠接住 3 個棉花</h3>
+    <h3 id="scoreInfo">進度：0 / 3</h3>
+    <div class="game-container" id="gameBox"><div id="basket">🧺</div></div>
+    
+    <button class="btn" onclick="startGame()">開始遊戲</button>
+    <a href="index.html" class="btn" style="background:#666;">回首頁</a>
+
+    <script src="game-state.js"></script>
+    <script>
+        let score=0, active=false, basketPos=270; const box=document.getElementById('gameBox');
+        box.addEventListener('mousemove',e=>{if(!active)return; basketPos=e.clientX-box.getBoundingClientRect().left-30; if(basketPos<0)basketPos=0;if(basketPos>540)basketPos=540; document.getElementById('basket').style.left=basketPos+'px';});
+        function startGame(){if(active)return; active=true; score=0; document.getElementById('scoreInfo').innerText="進度：0/3"; document.querySelectorAll('.falling-item').forEach(el=>el.remove()); setInterval(spawn,1000); setInterval(move,30);}
+        function spawn(){if(!active)return; const i=document.createElement('div'); i.className='falling-item'; i.style.left=Math.random()*570+'px'; i.innerText=Math.random()<0.3?'💣':'☁️'; i.dataset.type=i.innerText==='💣'?'bomb':'cotton'; box.appendChild(i);}
+        function move(){if(!active)return; document.querySelectorAll('.falling-item').forEach(i=>{let t=parseFloat(i.style.top||-30); i.style.top=(t+5)+'px'; if(t>360&&t<390){let l=parseFloat(i.style.left);if(l+30>basketPos&&l<basketPos+60){if(i.dataset.type==='bomb'){alert("失敗!");location.reload();}else{score++;document.getElementById('scoreInfo').innerText=`進度：${score}/3`;i.remove();if(score>=3)gainMaterial('hasCotton');}}} if(t>400)i.remove();});}
+    </script>
+</body>
+</html>

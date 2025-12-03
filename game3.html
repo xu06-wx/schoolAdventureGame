@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>小精靈水龍頭</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="inventory-bar"><div id="slot-cotton" class="material-slot"><span>☁️</span></div><div id="slot-thread" class="material-slot"><span>🧵</span></div><div id="slot-faucet" class="material-slot"><span>🚰</span></div></div>
+    
+    <h3>🚰 任務：按上下左右鍵，吃掉 3 個水龍頭，別被鬼抓到！</h3>
+    <h3 id="scoreText">已蒐集：0 / 3</h3>
+    
+    <div class="game-container" id="gameArena">
+        <div id="pacman" style="left: 285px; top: 185px;">😀</div>
+        <div class="ghost" id="ghost1" style="left: 50px; top: 50px;">👻</div>
+        <div class="ghost" id="ghost2" style="left: 500px; top: 300px;">👻</div>
+        <div class="faucet-item" style="left: 100px; top: 100px;">🚰</div>
+        <div class="faucet-item" style="left: 450px; top: 50px;">🚰</div>
+        <div class="faucet-item" style="left: 300px; top: 350px;">🚰</div>
+    </div>
+    
+    <button class="btn" onclick="startGame3()">開始遊戲</button>
+    <a href="index.html" class="btn" style="background-color: #666;">回首頁</a>
+
+    <script src="game-state.js"></script>
+    <script>
+        let g3Active = false;
+        let collected = 0;
+        let pacmanPos = { x: 285, y: 185 };
+        let ghosts = [
+            { id: 'ghost1', x: 50, y: 50, vx: 3, vy: 3 },
+            { id: 'ghost2', x: 500, y: 300, vx: -3, vy: -4 }
+        ];
+        let keys = {}; 
+
+        document.addEventListener('keydown', (e) => keys[e.key] = true);
+        document.addEventListener('keyup', (e) => keys[e.key] = false);
+
+        function startGame3() {
+            if (g3Active) return;
+            g3Active = true; collected = 0;
+            document.getElementById('scoreText').innerText = "已蒐集：0 / 3";
+            document.querySelectorAll('.faucet-item').forEach(el => el.style.display = 'block');
+            gameLoop();
+        }
+
+        function gameLoop() {
+            if (!g3Active) return;
+
+            // 1. 主角移動
+            if (keys['ArrowUp'] && pacmanPos.y > 0) pacmanPos.y -= 5;
+            if (keys['ArrowDown'] && pacmanPos.y < 370) pacmanPos.y += 5;
+            if (keys['ArrowLeft'] && pacmanPos.x > 0) pacmanPos.x -= 5;
+            if (keys['ArrowRight'] && pacmanPos.x < 570) pacmanPos.x += 5;
+            document.getElementById('pacman').style.left = pacmanPos.x + 'px';
+            document.getElementById('pacman').style.top = pacmanPos.y + 'px';
+
+            // 2. 鬼魂移動
+            ghosts.forEach(g => {
+                g.x += g.vx; g.y += g.vy;
+                if (g.x <= 0 || g.x >= 570) g.vx *= -1;
+                if (g.y <= 0 || g.y >= 370) g.vy *= -1;
+                const el = document.getElementById(g.id);
+                el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
+                if (checkCollision(pacmanPos, {x:g.x, y:g.y})) { endGame3(false); }
+            });
+
+            // 3. 吃水龍頭
+            document.querySelectorAll('.faucet-item').forEach(faucet => {
+                if (faucet.style.display !== 'none') {
+                    let fx = parseFloat(faucet.style.left);
+                    let fy = parseFloat(faucet.style.top);
+                    if (checkCollision(pacmanPos, {x:fx, y:fy})) {
+                        faucet.style.display = 'none'; collected++;
+                        document.getElementById('scoreText').innerText = `已蒐集：${collected} / 3`;
+                        if (collected >= 3) endGame3(true);
+                    }
+                }
+            });
+            requestAnimationFrame(gameLoop);
+        }
+
+        function checkCollision(p1, p2) { return (Math.abs(p1.x - p2.x) < 25 && Math.abs(p1.y - p2.y) < 25); }
+
+        function endGame3(win) {
+            g3Active = false;
+            if (win) { gainMaterial('hasFaucet'); } else { alert("被鬼抓到了！失敗！"); location.reload(); }
+        }
+    </script>
+</body>
+</html>

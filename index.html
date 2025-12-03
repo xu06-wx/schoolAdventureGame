@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>拯救貓咪大冒險</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>🏫 拯救貓咪大冒險</h1>
+    <div class="inventory-bar">
+        <div id="slot-cotton" class="material-slot shadow"><span>☁️</span><span class="material-name">天大</span></div>
+        <div id="slot-thread" class="material-slot shadow"><span>🧵</span><span class="material-name">地大</span></div>
+        <div id="slot-faucet" class="material-slot shadow"><span>🚰</span><span class="material-name">台科大</span></div>
+    </div>
+
+    <h2>請依關卡順序蒐集素材解救皮皮!：</h2>
+    
+    <a href="game1.html" class="btn" id="btn-game1">☁️ 尋找天大</a>
+    <br>
+    
+    <a href="game2.html" class="btn disabled" id="btn-game2">🔒 尋找地大 (請先解鎖天大)</a>
+    <br>
+    
+    <a href="game3.html" class="btn disabled" id="btn-game3">🔒 尋找台科大 (請先解鎖地大)</a>
+    
+    <hr>
+    
+    <a href="page4.html" class="btn" style="background-color: #ff9800;">🛠️ 前往合成祭壇</a>
+    
+    <br><br>
+    <button onclick="resetAll()" style="font-size: 12px; color: #666; cursor: pointer; border: none; background: none; text-decoration: underline;">(測試用) 重置所有進度</button>
+
+    <script src="game-state.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. 讀取目前的進度
+            const state = loadState();
+            
+            const btn1 = document.getElementById('btn-game1');
+            const btn2 = document.getElementById('btn-game2');
+            const btn3 = document.getElementById('btn-game3');
+
+            // --- 判斷邏輯開始 ---
+
+            // 如果已經拿到棉花 (第一關過了) -> 解鎖第二關
+            if (state.hasCotton) {
+                btn2.classList.remove('disabled'); // 移除鎖定樣式
+                btn2.innerHTML = "🧵 尋找地大"; // 改回正常文字
+                btn1.innerHTML = "✅ 天大 (已完成)"; // 第一關顯示已完成
+                btn1.style.backgroundColor = "#28a745"; // 變綠色
+            }
+
+            // 如果已經拿到針線 (第二關過了) -> 解鎖第三關
+            if (state.hasThread) {
+                btn3.classList.remove('disabled');
+                btn3.innerHTML = "🚰 尋找台科大 (第三關)";
+                btn2.innerHTML = "✅ 地大 (已完成)";
+                btn2.style.backgroundColor = "#28a745";
+            }
+
+            // 如果拿到水龍頭 (第三關過了)
+            if (state.hasFaucet) {
+                btn3.innerHTML = "✅ 台科大 (已完成)";
+                btn3.style.backgroundColor = "#28a745";
+            }
+        });
+
+        // 重置功能
+        function resetAll() {
+            if(confirm('確定要重置進度嗎？會回到第一關。')) {
+                localStorage.removeItem('schoolQuestState');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

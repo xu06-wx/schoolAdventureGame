@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>合成祭壇</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>🛠️ 合成祭壇</h1>
+    <div class="inventory-bar" id="craftArea"><div id="slot-cotton" class="material-slot"><span>☁️</span></div><div id="slot-thread" class="material-slot"><span>🧵</span></div><div id="slot-faucet" class="material-slot"><span>🚰</span></div></div>
+    <div style="height:100px;"><div id="finalItem">🏐</div></div>
+    
+    <h2 id="craftMsg">檢查中...</h2>
+    <button id="craftBtn" class="btn disabled" onclick="craft()">開始合成</button>
+    
+    <br><br>
+    <a href="page5.html" id="nextLink" class="btn" style="display:none;background:#ff5722;">🔥 前往打王</a>
+    <br><br>
+    <a href="index.html" class="btn" style="background:#666;">回首頁</a>
+
+    <script src="game-state.js"></script>
+    <script>
+        const s=loadState(); const btn=document.getElementById('craftBtn'); const msg=document.getElementById('craftMsg');
+        if(s.hasCotton&&s.hasThread&&s.hasFaucet){msg.innerText="素材齊全!";btn.classList.remove('disabled');}else{msg.innerText="素材未齊全";}
+        function craft(){btn.classList.add('disabled');msg.innerText="儀式中...";document.getElementById('craftArea').classList.add('crafting');document.getElementById('finalItem').classList.add('item-appear');
+        setTimeout(()=>{msg.innerText="✨ 合成成功! ✨";document.getElementById('nextLink').style.display='inline-block';let st=loadState();st.hasVolleyball=true;saveState(st);},3000);}
+    </script>
+</body>
+</html>

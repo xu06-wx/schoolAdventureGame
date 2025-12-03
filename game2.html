@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>跑酷</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        #player{width:40px;height:40px;font-size:30px;position:absolute;bottom:0;left:50px;transition:bottom 0.3s;} 
+        .obstacle{width:30px;height:30px;font-size:24px;position:absolute;bottom:0;left:600px;} 
+        .jump{bottom:120px!important;}
+    </style>
+</head>
+<body>
+    <div class="inventory-bar"><div id="slot-cotton" class="material-slot"><span>☁️</span></div><div id="slot-thread" class="material-slot"><span>🧵</span></div><div id="slot-faucet" class="material-slot"><span>🚰</span></div></div>
+    
+    <h3>🧵 任務：按空白鍵跳躍，蒐集 3 個針線</h3>
+    <h3 id="scoreInfo">進度：0 / 3</h3>
+    <div class="game-container" id="gameBox"><div id="player">🏃</div></div>
+    
+    <button class="btn" onclick="startGame()">開始遊戲</button>
+    <a href="index.html" class="btn" style="background:#666;">回首頁</a>
+
+    <script src="game-state.js"></script>
+    <script>
+        let score=0, active=false; const player=document.getElementById('player');
+        document.addEventListener('keydown',e=>{if(e.code==='Space'&&active&&!player.classList.contains('jump')){player.classList.add('jump');setTimeout(()=>player.classList.remove('jump'),400);}});
+        function startGame(){if(active)return; active=true; score=0; document.getElementById('scoreInfo').innerText="進度：0/3"; document.querySelectorAll('.obstacle').forEach(el=>el.remove()); spawn();}
+        function spawn(){if(!active)return; const o=document.createElement('div'); o.className='obstacle'; o.style.left='600px'; o.innerText=Math.random()<0.5?'🧵':'🚧'; o.dataset.type=o.innerText==='🧵'?'thread':'barrier'; document.getElementById('gameBox').appendChild(o);
+        let timer=setInterval(()=>{if(!active){clearInterval(timer);return;} let l=parseFloat(o.style.left); o.style.left=(l-5)+'px'; if(l>50&&l<90&&parseFloat(getComputedStyle(player).bottom)<40){if(o.dataset.type==='barrier'){alert("失敗!");location.reload();}else if(!o.collected){o.collected=true;o.style.opacity=0;score++;document.getElementById('scoreInfo').innerText=`進度：${score}/3`;if(score>=3)gainMaterial('hasThread');}} if(l<-30){o.remove();clearInterval(timer);}},20); setTimeout(spawn,Math.random()*1500+1000);}
+    </script>
+</body>
+</html>

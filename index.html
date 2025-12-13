@@ -4,6 +4,48 @@
     <meta charset="UTF-8">
     <title>拯救貓咪大冒險</title>
     <link rel="stylesheet" href="style.css">
+<style>
+    /* 1. 禁用所有按鈕的點擊行為，因為首頁只用來顯示進度 */
+    .btn:not([href]) {
+        cursor: default;
+        pointer-events: none; /* 確保完全無法點擊 */
+    }
+    
+    /* 2. 所有按鈕的通用樣式 (增加陰影，讓按鈕脫離背景) */
+    .btn {
+        background-color: #007bff; /* 預設藍色 (用於未完成狀態) */
+        color: white;
+        padding: 10px 15px;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        margin: 10px 0;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: background-color 0.3s, box-shadow 0.3s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* 添加輕微陰影 */
+    }
+
+    /* 3. 鎖定/未完成的灰色樣式 (使用 .locked class) */
+    .btn.locked {
+        /* 將背景色從 #e9ecef 調整為更深的 #dee2e6 */
+        background-color: #dee2e6 !important; /* 較深的淺灰色 */
+        color: #495057 !important;         /* 調整為深一點的灰色文字 */
+        border: 1px solid #adb5bd; /* 調整邊框顏色，使其更明顯 */
+        box-shadow: none; /* 鎖定時移除陰影，顯得更靜態 */
+    }
+    
+    /* 4. 已完成的綠色按鈕樣式 */
+    .btn[style*="#28a745"] {
+        box-shadow: 0 4px 6px rgba(40, 167, 69, 0.2); /* 綠色按鈕使用更明顯的陰影 */
+        border: none;
+    }
+
+    /* 移除 HTML 結構中設定的 disabled 樣式，我們用 .locked 取代 */
+    .btn.disabled {
+        /* 此處無需變動 */
+    }
+</style>
 </head>
 <body>
     <h1>🏫 拯救貓咪大冒險</h1>
@@ -13,25 +55,32 @@
         <div id="slot-faucet" class="material-slot shadow"><span>🚰</span><span class="material-name">台科大</span></div>
     </div>
 
-    <h2>請依關卡順序蒐集素材解救皮皮!：</h2>
+    <h2>請依關卡順序蒐集素材解救小貓! (僅顯示進度)：</h2>
     
-<a href="#" class="btn disabled" id="btn-game1">🔒 尋找天大</a>
-<br>
+    <a class="btn locked" id="btn-game1">🔒 尋找天大</a>
+    <br>
 
-<a href="#" class="btn disabled" id="btn-game2">🔒 尋找地大</a>
-<br>
+    <a class="btn locked" id="btn-game2">🔒 尋找地大</a>
+    <br>
 
-<a href="#" class="btn disabled" id="btn-game3">🔒 尋找台科大</a>
+    <a class="btn locked" id="btn-game3">🔒 尋找台科大</a>
 
-<hr>
-
-<a href="page4.html" class="btn" style="background-color: #ff9800;">🛠️ 前往合成祭壇</a>
+    <hr>
+    
+    <p class="btn" id="btn-crafting" style="background-color: #ff9800;">🛠️ 合成祭壇 (無法進入)</p> 
     
     <br><br>
     <button onclick="resetAll()" style="font-size: 12px; color: #666; cursor: pointer; border: none; background: none; text-decoration: underline;">(測試用) 重置所有進度</button>
 
     <script src="game-state.js"></script>
     <script>
+        // 設定關卡名稱和圖示以便 JavaScript 判斷
+        const GAME_NAMES_WITH_ICON = {
+            1: "☁️ 尋找天大",
+            2: "🧵 尋找地大",
+            3: "🚰 尋找台科大"
+        };
+        
         document.addEventListener('DOMContentLoaded', () => {
             // 1. 讀取目前的進度
             const state = loadState();
@@ -39,35 +88,55 @@
             const btn1 = document.getElementById('btn-game1');
             const btn2 = document.getElementById('btn-game2');
             const btn3 = document.getElementById('btn-game3');
-
-            // --- 判斷邏輯開始 ---
-
-            // 如果已經拿到棉花 (第一關過了) -> 解鎖第二關
+            
+            // --- 判斷邏輯開始 (只用於顯示完成狀態) ---
+            // 由於 HTML 預設設定了 .locked 樣式，這裡只需判斷是否達成
+            
+            // 1. 如果已經拿到棉花 (第一關過了)
             if (state.hasCotton) {
-                btn2.classList.remove('disabled'); // 移除鎖定樣式
-                btn2.innerHTML = "🧵 尋找地大"; // 改回正常文字
-                btn1.innerHTML = "✅ 天大 (已完成)"; // 第一關顯示已完成
-                btn1.style.backgroundColor = "#28a745"; // 變綠色
+                // 顯示已完成狀態 (綠色)
+                btn1.innerHTML = "✅ 天大 (已完成)"; 
+                btn1.style.backgroundColor = "#28a745"; 
+                btn1.classList.remove('locked');
+            } else {
+                // 顯示未完成狀態 (鎖定/灰色)
+                btn1.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[1].substring(3); // 顯示鎖圖示 + 文字
+                btn1.classList.add('locked');
             }
 
-            // 如果已經拿到針線 (第二關過了) -> 解鎖第三關
+            // 2. 如果已經拿到針線 (第二關過了)
             if (state.hasThread) {
-                btn3.classList.remove('disabled');
-                btn3.innerHTML = "🚰 尋找台科大 (第三關)";
+                // 顯示已完成狀態 (綠色)
                 btn2.innerHTML = "✅ 地大 (已完成)";
                 btn2.style.backgroundColor = "#28a745";
+                btn2.classList.remove('locked');
+            } else {
+                // 顯示未完成狀態 (鎖定/灰色)
+                btn2.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[2].substring(3); // 顯示鎖圖示 + 文字
+                btn2.classList.add('locked');
             }
 
-            // 如果拿到水龍頭 (第三關過了)
+            // 3. 如果拿到水龍頭 (第三關過了)
             if (state.hasFaucet) {
+                // 顯示已完成狀態 (綠色)
                 btn3.innerHTML = "✅ 台科大 (已完成)";
                 btn3.style.backgroundColor = "#28a745";
+                btn3.classList.remove('locked');
+                
+                // 如果所有關卡都完成，更新合成祭壇的文字
+                const craftingBtn = document.getElementById('btn-crafting');
+                craftingBtn.innerHTML = "🎉 所有素材已集齊！";
+                craftingBtn.style.backgroundColor = "#ffc107"; // 變成金色
+            } else {
+                // 顯示未完成狀態 (鎖定/灰色)
+                btn3.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[3].substring(3); // 顯示鎖圖示 + 文字
+                btn3.classList.add('locked');
             }
         });
 
         // 重置功能
         function resetAll() {
-            if(confirm('確定要重置進度嗎？會回到第一關。')) {
+            if(confirm('確定要重置進度嗎？會回到初始狀態。')) {
                 localStorage.removeItem('schoolQuestState');
                 location.reload();
             }

@@ -24,20 +24,27 @@
         font-weight: bold;
         transition: background-color 0.3s, box-shadow 0.3s;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* 添加輕微陰影 */
+        border: none; /* 確保預設沒有邊框 */
     }
 
     /* 3. 鎖定/未完成的灰色樣式 (使用 .locked class) */
     .btn.locked {
-        /* 將背景色從 #e9ecef 調整為更深的 #dee2e6 */
-        background-color: #dee2e6 !important; /* 較深的淺灰色 */
-        color: #495057 !important;         /* 調整為深一點的灰色文字 */
-        border: 1px solid #adb5bd; /* 調整邊框顏色，使其更明顯 */
-        box-shadow: none; /* 鎖定時移除陰影，顯得更靜態 */
+        /* 將背景色調整為 #d0d3d6，這是更深的灰色，確保與白色背景分離 */
+        background-color: #d0d3d6 !important; 
+        color: #343a40 !important;          /* 更深的文字顏色 */
+        border: 1px solid #99a2ad !important; /* 強制添加明顯的邊框 */
+        box-shadow: none !important; /* 鎖定時移除陰影 */
     }
     
     /* 4. 已完成的綠色按鈕樣式 */
     .btn[style*="#28a745"] {
         box-shadow: 0 4px 6px rgba(40, 167, 69, 0.2); /* 綠色按鈕使用更明顯的陰影 */
+        border: none;
+    }
+
+    /* 確保合成祭壇按鈕的樣式不會被鎖定覆蓋 */
+    #btn-crafting {
+        box-shadow: 0 4px 8px rgba(255, 152, 0, 0.3);
         border: none;
     }
 
@@ -90,7 +97,6 @@
             const btn3 = document.getElementById('btn-game3');
             
             // --- 判斷邏輯開始 (只用於顯示完成狀態) ---
-            // 由於 HTML 預設設定了 .locked 樣式，這裡只需判斷是否達成
             
             // 1. 如果已經拿到棉花 (第一關過了)
             if (state.hasCotton) {
@@ -100,7 +106,7 @@
                 btn1.classList.remove('locked');
             } else {
                 // 顯示未完成狀態 (鎖定/灰色)
-                btn1.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[1].substring(3); // 顯示鎖圖示 + 文字
+                btn1.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[1].substring(3); 
                 btn1.classList.add('locked');
             }
 
@@ -112,7 +118,7 @@
                 btn2.classList.remove('locked');
             } else {
                 // 顯示未完成狀態 (鎖定/灰色)
-                btn2.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[2].substring(3); // 顯示鎖圖示 + 文字
+                btn2.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[2].substring(3); 
                 btn2.classList.add('locked');
             }
 
@@ -122,15 +128,25 @@
                 btn3.innerHTML = "✅ 台科大 (已完成)";
                 btn3.style.backgroundColor = "#28a745";
                 btn3.classList.remove('locked');
-                
-                // 如果所有關卡都完成，更新合成祭壇的文字
-                const craftingBtn = document.getElementById('btn-crafting');
-                craftingBtn.innerHTML = "🎉 所有素材已集齊！";
-                craftingBtn.style.backgroundColor = "#ffc107"; // 變成金色
             } else {
                 // 顯示未完成狀態 (鎖定/灰色)
-                btn3.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[3].substring(3); // 顯示鎖圖示 + 文字
+                btn3.innerHTML = "🔒 " + GAME_NAMES_WITH_ICON[3].substring(3); 
                 btn3.classList.add('locked');
+            }
+
+            // --- 新增：檢查排球合成進度 ---
+            const craftingBtn = document.getElementById('btn-crafting');
+            if (state.hasVolleyball) {
+                // 排球已合成
+                craftingBtn.innerHTML = "🏆 排球已合成！";
+                craftingBtn.style.backgroundColor = "#ffc107"; // 變成金色
+            } else if (state.hasCotton && state.hasThread && state.hasFaucet) {
+                // 素材集齊，但排球尚未合成
+                craftingBtn.innerHTML = "🎉 所有素材已集齊！";
+                craftingBtn.style.backgroundColor = "#ff9800"; // 橙色
+            } else {
+                // 素材未集齊 (保持預設橙色)
+                craftingBtn.innerHTML = "🛠️ 合成祭壇 (無法進入)";
             }
         });
 

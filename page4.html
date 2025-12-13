@@ -4,26 +4,109 @@
     <meta charset="UTF-8">
     <title>合成祭壇</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* 確保連結無法被點擊，因為這裡只用於顯示狀態 */
+        .btn:not([href]) {
+            cursor: default;
+            pointer-events: none; 
+        }
+        
+        /* 確保按鈕的通用樣式 */
+        .btn {
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: block;
+            margin: 10px auto;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            background-color: #007bff;
+            color: white;
+        }
+
+        /* 確保合成按鈕的樣式和狀態控制 */
+        #craftBtn {
+            background-color: #007bff; 
+            color: white;
+            opacity: 1; 
+            cursor: pointer; /* 預設可點擊 */
+        }
+        
+        /* 真正被禁用的按鈕樣式 */
+        #craftBtn[disabled] { 
+            opacity: 0.6;
+            cursor: default;
+            pointer-events: none; /* 禁用點擊事件 */
+        }
+    </style>
 </head>
 <body>
     <h1>🛠️ 合成祭壇</h1>
-    <div class="inventory-bar" id="craftArea"><div id="slot-cotton" class="material-slot"><span>☁️</span></div><div id="slot-thread" class="material-slot"><span>🧵</span></div><div id="slot-faucet" class="material-slot"><span>🚰</span></div></div>
-    <div style="height:100px;"><div id="finalItem">🏐</div></div>
+    <div class="inventory-bar" id="craftArea">
+        <div id="slot-cotton" class="material-slot"><span>☁️</span></div>
+        <div id="slot-thread" class="material-slot"><span>🧵</span></div>
+        <div id="slot-faucet" class="material-slot"><span>🚰</span></div>
+    </div>
+    <div style="height:100px;">
+        <div id="finalItem">🏐</div>
+    </div>
     
     <h2 id="craftMsg">檢查中...</h2>
-    <button id="craftBtn" class="btn disabled" onclick="craft()">開始合成</button>
+    <button id="craftBtn" class="btn" disabled onclick="craft()">開始合成</button> 
     
     <br><br>
-    <a href="page5.html" id="nextLink" class="btn" style="display:none;background:#ff5722;">🔥 前往打王</a>
+    <a id="nextLink" class="btn" style="display:none;background:#ff5722;">🔥 去打boss吧</a>
     <br><br>
     <a href="index.html" class="btn" style="background:#666;">回首頁</a>
 
     <script src="game-state.js"></script>
     <script>
-        const s=loadState(); const btn=document.getElementById('craftBtn'); const msg=document.getElementById('craftMsg');
-        if(s.hasCotton&&s.hasThread&&s.hasFaucet){msg.innerText="素材齊全!";btn.classList.remove('disabled');}else{msg.innerText="素材未齊全";}
-        function craft(){btn.classList.add('disabled');msg.innerText="儀式中...";document.getElementById('craftArea').classList.add('crafting');document.getElementById('finalItem').classList.add('item-appear');
-        setTimeout(()=>{msg.innerText="✨ 合成成功! ✨";document.getElementById('nextLink').style.display='inline-block';let st=loadState();st.hasVolleyball=true;saveState(st);},3000);}
+        const s = loadState(); 
+        const btn = document.getElementById('craftBtn'); 
+        const msg = document.getElementById('craftMsg');
+        const nextLink = document.getElementById('nextLink');
+
+        // --- 頁面載入時的狀態判斷 ---
+        
+        if (s.hasVolleyball) {
+             // 狀態 1: 排球已合成
+             msg.innerText = "✨ 排球已合成！";
+             btn.style.display = 'none'; 
+             nextLink.style.display = 'block'; 
+        } else if (s.hasCotton && s.hasThread && s.hasFaucet){
+             // 狀態 2: 素材齊全，可以合成
+             msg.innerText = "素材齊全!";
+             // *** 關鍵修復：移除 disabled 屬性，讓按鈕可以點擊 ***
+             btn.removeAttribute('disabled');
+             btn.style.cursor = 'pointer'; 
+             btn.style.pointerEvents = 'auto'; 
+        } else {
+             // 狀態 3: 素材未齊全，不可合成
+             msg.innerText = "素材未齊全";
+             btn.setAttribute('disabled', 'disabled');
+        }
+
+        function craft(){
+            // 由於我們使用 disabled 屬性控制，這行檢查是多餘的，但為了保險可以保留
+            if (btn.hasAttribute('disabled')) return; 
+
+            // 禁用按鈕，防止重複點擊
+            btn.setAttribute('disabled', 'disabled');
+            msg.innerText="儀式中...";
+            document.getElementById('craftArea').classList.add('crafting');
+            document.getElementById('finalItem').classList.add('item-appear');
+            
+            setTimeout(()=>{
+                msg.innerText="✨ 合成成功! ✨";
+                nextLink.style.display='block'; // 顯示 "去打boss吧" 按鈕
+                btn.style.display='none'; // 隱藏「開始合成」按鈕
+
+                // 儲存狀態
+                let st = loadState();
+                st.hasVolleyball = true; // 設置排球已合成
+                saveState(st);
+            },3000);
+        }
     </script>
 </body>
 </html>

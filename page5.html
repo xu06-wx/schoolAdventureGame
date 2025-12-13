@@ -12,7 +12,7 @@
     <div class="battle-scene" id="scene">
         <img src="darkBlue.png" id="monster1" class="monster" alt="怪獸1">
         <img src="lightBlue.png" id="monster2" class="monster" alt="怪獸2">
-        <img src="pipi.png" id="savedCat" alt="貓咪">
+
         <div id="weapon">🏐</div>
     </div>
     
@@ -27,7 +27,7 @@
         
         document.querySelectorAll('.monster').forEach(m=>{m.addEventListener('click',e=>{if(m.classList.contains('defeated'))return;
         wp.style.left=(e.clientX-document.getElementById('scene').getBoundingClientRect().left)+'px'; wp.style.top=(e.clientY-document.getElementById('scene').getBoundingClientRect().top)+'px'; wp.style.bottom='auto';
-        setTimeout(()=>{m.classList.add('defeated');defeated++;wp.style.bottom='-100px';wp.style.top='auto';if(defeated>=2){document.getElementById('battleMsg').innerHTML="🎉 成功救回貓咪! 🎉";document.getElementById('battleMsg').style.color="green";document.getElementById('savedCat').style.display='block';}},300);});});
+        setTimeout(()=>{m.classList.add('defeated');defeated++;wp.style.bottom='-100px';wp.style.top='auto';if(defeated>=2){document.getElementById('battleMsg').innerHTML="🎉 成功擊敗怪獸! 🎉";document.getElementById('battleMsg').style.color="green";document.getElementById('savedCat').style.display='block';}},300);});});
     </script>
 </body>
-</html>S
+</html>
